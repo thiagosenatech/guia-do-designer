@@ -1,0 +1,7 @@
+/* Base das peças de UI. Troque as variáveis pela marca (mesmos valores do marca.jsx). */
+:root{--destaque:#FF4D1F;--anotacao:#2EE6D6;--card:#0E0D12;--muted:#B9B4C9;--fonte:"Inter","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent}
+body{font-family:var(--fonte);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;padding:20px}
+.card{background:var(--card);border:1.5px solid rgba(255,255,255,.12);border-radius:28px;padding:40px 42px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.chip{font-size:14px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--muted)}

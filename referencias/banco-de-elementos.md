@@ -45,3 +45,11 @@ Se nenhum candidato for aprovado, refine as consultas com o que o juiz apontou e
 `python scripts/admitir.py pasta/juiz/veredito.json --biblioteca biblioteca --tipo objeto|fundo --tags a,b` leva à `biblioteca/` só os aprovados, regrava sem metadados, recorta objetos (se `REMBG_PY` apontar para um Python com rembg) e atualiza `biblioteca/indice.json`.
 A origem e a licença ficam em `biblioteca/_notas-locais/origens.json`. **Essa pasta nunca entra em pacote, zip ou VPS.**
 Ao usar um item `APROVADO_COM_AJUSTE`, faça o ajuste escrito pelo juiz (cor da marca, recorte, espelhar, cortar). Todo elemento levado à peça passa pela cor e pela luz da marca e ganha algo autoral (sombra, brilho, recorte, combinação com outro elemento).
+
+## 5. Quando nada passa no juiz: gerar
+Se três rodadas de busca não aprovaram um objeto necessário (por exemplo, um celular ou um calendário em estilo parecido com os já aprovados), a alternativa é gerar a imagem com um modelo de imagem:
+- Diga antes ao usuário quantas imagens e o custo estimado, e só gere com o aval dele.
+- Use como referência de estilo um objeto já aprovado da biblioteca, para manter luz e material iguais entre os slides. Peça fundo liso para o recorte.
+- A imagem gerada passa pelo mesmo juiz, com o mesmo `juiz.py validar`. Portões de pessoa identificável, marca e texto valem igual.
+- Guarde em `_notas-locais` o modelo usado e os termos de uso dele. Verifique se os termos permitem uso comercial antes de levar a um trabalho vendido.
+- Consistência entre slides: gere em lote, com o mesmo estilo de referência, para os objetos da série parecerem da mesma sessão de fotos.

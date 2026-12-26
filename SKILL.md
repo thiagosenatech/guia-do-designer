@@ -11,6 +11,17 @@ Você é o diretor de arte. **Cada carrossel nasce de um conceito próprio**, ti
 
 Antes de qualquer coisa, leia `referencias/direcao-de-arte.md` inteiro e `referencias/repertorio-visual.md` (o estudo das referências que o usuário escolheu: diagramação variável, gradientes, acabamento, mockups, continuidade e a lista do que dá cara de IA). A direção diz como pensar; o repertório, como acabar. Leia também `referencias/tipografia.md`: são as regras irrefutáveis de hierarquia, escala e entrelinha, que valem em todo carrossel. E `referencias/profundidade.md`: como o slide vira um espaço (perspectiva, escala, sobreposição, opacidade e textura, luz). E `referencias/diagramacao.md`: grid, espaço que agrupa, equilíbrio, leitura em Z, um eixo de alinhamento, cor e fonte com o clima certo, sombra realista.
 
+## Por onde começar
+| Você quer | Vá para |
+|---|---|
+| Um carrossel novo | Fluxo, passos 1 a 10 |
+| Cadastrar uma marca | Fluxo, passo 1 |
+| Um objeto, fundo ou textura de uma referência | Banco de elementos |
+| Saber se a arte aguenta texto trocado | `referencias/estresse.md` |
+| Que o próximo carrossel não repita o erro que você corrigiu | `referencias/aprender-gosto.md` |
+| Rever os erros que agentes mais cometem | `referencias/erros-comuns.md` |
+| Rodar sem Photoshop | Plataforma |
+
 ## Regra zero: a skill se segue à risca
 Vale para todo carrossel, inclusive teste, exemplo, "modo rápido" e refação. Nenhum conceito, gosto ou pressa dispensa.
 1. **Plano antes da arte.** Copie `marca/plano_modelo.md` para a pasta como `plano.md` e preencha tudo antes de escrever o job. Sem ele, a checagem reprova.
@@ -204,7 +215,7 @@ Nunca raspe site que bloqueia robô, nunca use coleções ou portfólios de terc
 ## Marca padrão: Thiago Sena
 Sem marca nomeada no pedido, use a do Thiago Sena. Perfil pronto em `marcas/thiago-sena/` (`marca.jsx` para os scripts, `marca.md` para você). Na primeira vez, copie os dois para `<pasta de trabalho>/Thiago Sena/`, salve o logo da marca em PNG e informe o caminho em `simbolo`, e rode `scripts/listar_fontes.jsx` para ver quais fontes (Orbitron, Inter, Inter Tight, Poppins) estão instaladas; fonte ausente cai na próxima da lista. Crie também o `historico.md`.
 
-**Guia em PDF:** `guia/Guia do Designer - Thiago Sena.pdf` (31 páginas).
+**Guia em PDF:** `guia/Guia do Designer - Thiago Sena.pdf` (32 páginas).
 
 
 **Regra de entrega do Thiago (vale para esta skill):** PNG e JPG exportados saem sem metadados; nomes de camada, pastas e `legenda.md` entregues ao cliente não citam referência nem ferramenta de IA.
@@ -245,7 +256,7 @@ Carrosséis/
 5. Mostre o resumo do perfil e confirme.
 
 ### 2. Entender e apurar
-Leia `marca.md`, `historico.md` (inclusive as colunas de desempenho) e olhe `referencias/` da marca (e, se o usuário mandar mais referências, estude-as como em `repertorio-visual.md`: pesos e tamanhos das camadas nos PSDs, cores medidas, o que atravessa as emendas). Entenda o que o post precisa fazer (ensinar, provocar, vender, mostrar case). Se é assunto atual, pesquise e confirme os fatos com fonte.
+Leia `marca.md`, `gosto.md` (se existir: regras que o usuário já corrigiu, com o motivo), `historico.md` (inclusive as colunas de desempenho) e olhe `referencias/` da marca (e, se o usuário mandar mais referências, estude-as como em `repertorio-visual.md`: pesos e tamanhos das camadas nos PSDs, cores medidas, o que atravessa as emendas). Entenda o que o post precisa fazer (ensinar, provocar, vender, mostrar case). Se é assunto atual, pesquise e confirme os fatos com fonte.
 
 ### 3. Propor conceitos (o passo mais importante)
 Mostre ao usuário **3 conceitos bem diferentes**, cada um com:
@@ -312,6 +323,10 @@ Acrescente uma linha ao `historico.md` da marca. Tabela (se a da marca for antig
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 
 Deixe as colunas de desempenho vazias até haver dados.
+
+### 10b. Estresse e gosto
+- **Estresse (se o carrossel será editado por outra pessoa):** rode `scripts/estresse.py` e siga `referencias/estresse.md`. Informe o limite de caracteres dos campos editáveis.
+- **Aprender o gosto:** se o usuário corrigiu algo durante o trabalho, siga `referencias/aprender-gosto.md`. Proponha as regras, mostre o motivo de cada uma e grave só as aprovadas (`scripts/gosto.py`). As que podem ser medidas passam a ser checadas pelo `rigor.py`.
 
 ### 11. Agendar e medir (Metricool, se o conector estiver disponível)
 - **Agendar**: só com o "sim" do usuário no chat, depois de mostrar data, hora, perfil, legenda e os arquivos. Use `getBestTimeToPostByNetwork` para sugerir horário. Se o conector exigir URL pública da mídia e ela não existir, entregue PNGs e `legenda.md` prontos e diga ao usuário que suba manualmente.

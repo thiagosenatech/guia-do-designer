@@ -84,11 +84,38 @@ def linhas(lin, dif, k, erros, medidas):
         ds = [q[0] for q in pares[c]]
         if max(ds) - min(ds) > .07 * pares[c][0][2]: erros.append("vão entre linhas sem padrão de %d para %d px: %s" % (c[0], c[1], ", ".join("slide %d = %d px" % (q[1], q[0]) for q in pares[c])))
 
+def gosto(pasta, d, erros):
+    # regras do gosto da marca (gosto.json, gravado por gosto.py) que podem ser medidas; procura na pasta do job e nas de cima
+    cam = os.path.abspath(pasta); regras = None
+    for _ in range(5):
+        f = os.path.join(cam, "gosto.json")
+        if os.path.isfile(f): regras = json.loads(ler(f)); break
+        cam = os.path.dirname(cam)
+    for r in regras or []:
+        ch = r.get("checagem")
+        if not ch: continue
+        t, v, tag = ch.get("tipo"), ch.get("valor"), "gosto %s: " % r.get("id", "")
+        for x in d["textos"]:
+            nome = "\"%s\"" % re.sub(r"\s+", " ", x["txt"])[:30]
+            if x["op"] <= 25: continue
+            if t == "texto_proibido":
+                for w in v:
+                    if w.lower() in x["txt"].lower(): erros.append(tag + "texto proibido \"%s\" em %s (%s)" % (w, nome, r["regra"][:50]))
+            elif t == "corpo_min" and not CHROME.match(x["nome"]) and not ROTULO.match(x["nome"]) and not x["obj"] and x["sz"] < v:
+                erros.append(tag + "texto de %d px, mínimo %s da marca: %s" % (x["sz"], v, nome))
+            elif t == "max_caracteres" and re.search(ch.get("nome", "."), x["nome"]) and len(x["txt"]) > v:
+                erros.append(tag + "%d caracteres em %s, máximo %s da marca" % (len(x["txt"]), nome, v))
+            elif t == "cor_proibida":
+                hx = "#%02X%02X%02X" % tuple(x["cor"])
+                for c in v:
+                    c = c.lstrip("#"); alvo = [int(c[i:i + 2], 16) for i in (0, 2, 4)]
+                    if dist(x["cor"], alvo) <= 12: erros.append(tag + "cor %s proibida no texto %s" % (hx, nome))
+
 def medir(pasta):
     erros, avisos, medidas = [], [], []
     d = json.loads(ler(os.path.join(pasta, "textos.json"))); n = d["n"]; niveis = d["niveis"]
     pv = Image.open(os.path.join(pasta, "previa.jpg")).convert("RGB"); fd = Image.open(os.path.join(pasta, "fundo.jpg")).convert("RGB")
-    k = pv.height / float(H); plano(pasta, n, erros)
+    k = pv.height / float(H); plano(pasta, n, erros); gosto(pasta, d, erros)
     job = re.sub(r"//.*", "", ler(os.path.join(pasta, "job.jsx")))
     if re.search(r"\bCHECAR\s*=\s*(false|0)", job): erros.append("job: CHECAR desligado. A checagem não se desliga")
     r, g, b = ImageChops.difference(pv, fd).split(); dif = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v > 26 else 0)

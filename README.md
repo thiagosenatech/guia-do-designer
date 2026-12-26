@@ -9,10 +9,10 @@ Leia [INSTALAR.md](INSTALAR.md). Resumo: coloque esta pasta, renomeada para `gui
 ## O que tem
 
 - `SKILL.md`: instruções da skill.
-- `scripts/`: bibliotecas do Photoshop (.jsx), checagem de rigor, previews, busca e ranqueamento de elementos, juiz e admissão no banco.
+- `scripts/`: bibliotecas do Photoshop (.jsx), checagem de rigor, previews, busca e ranqueamento de elementos, juiz e admissão no banco, aprendizado do gosto da marca e teste de estresse do texto.
 - `marcas/`: perfil da marca (exemplo: Thiago Sena) e `marca/` com o modelo para cadastrar outra.
 - `referencias/`: guias de composição, tipografia, cor e do banco de elementos.
-- `guia/`: PDF do guia (31 páginas).
+- `guia/`: PDF do guia (32 páginas).
 
 ## Requisitos
 

@@ -21,6 +21,7 @@ Antes de qualquer coisa, leia `referencias/direcao-de-arte.md` inteiro e `refere
 | Que o próximo carrossel não repita o erro que você corrigiu | `referencias/aprender-gosto.md` |
 | Rever os erros que agentes mais cometem | `referencias/erros-comuns.md` |
 | Rodar sem Photoshop | Plataforma |
+| Montar o PSD em camadas e o JPEG sem Photoshop | `referencias/sem-photoshop.md` |
 
 ## Regra zero: a skill se segue à risca
 Vale para todo carrossel, inclusive teste, exemplo, "modo rápido" e refação. Nenhum conceito, gosto ou pressa dispensa.

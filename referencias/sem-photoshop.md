@@ -19,6 +19,18 @@ Veja o formato completo no topo do `scripts/montar_psd.py`. Cada slide tem `fund
 
 Cada camada vira uma camada do PSD. Texto continua texto, forma continua forma, então o cliente consegue editar.
 
+## Faixa contínua
+
+Para um objeto que atravessa vários slides, desenhe uma faixa larga em vez de reposicionar slide a slide. No job, ponha em `faixa.camadas` as mesmas camadas de sempre, com o `x` medido na faixa inteira (de 0 a n vezes a largura do slide). O script corta: cada camada entra em todo slide que ela toca, já deslocada, e a tela recorta o que sobra. As emendas ficam contínuas porque é a mesma camada.
+
+- `"cobrir": true` numa imagem da faixa cobre a faixa inteira (fundo único para o carrossel).
+- `"slides": [3, 4]` força em quais slides a camada entra, útil para texto muito largo.
+- As `camadas` de cada slide entram depois da faixa, por cima: barra de progresso, @, botão.
+- O alcance de texto é estimado (largura média do caractere). Se uma camada de texto não aparecer num slide que ela toca, use `slides`.
+- Cada camada vira uma camada do PSD em cada slide em que entra, então o objeto fica editável em cada arquivo.
+
+Teste: 3 slides, fundo único, objeto em cima da emenda 1-2, título largo cruzando as duas emendas e uma linha. As emendas saíram sem falha.
+
 ## O que o teste mostrou
 
 Testado em 2 slides de 1080 x 1350: fundo em foto, objeto recortado com sombra e rotação, título em duas linhas, parágrafo com quebra, botão arredondado. Saíram as camadas esperadas e o JPEG sem exif, xmp nem perfil.

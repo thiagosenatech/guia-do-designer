@@ -29,6 +29,13 @@ job.json:
 }
 Cada camada vira uma camada do PSD (texto continua texto, forma continua forma).
 Chaves de forma e texto não listadas aqui passam direto para o motor.
+
+Faixa contínua (opcional): em vez de posicionar o objeto slide a slide, desenhe uma faixa larga.
+  "faixa": {"camadas": [ ...mesmas camadas, com x em coordenadas da faixa (0 a n*largura)... ]}
+O script corta a faixa em slides: cada camada vai para todo slide que ela toca, deslocada
+para a posição certa, e a tela recorta o excedente. As camadas de cada slide em "camadas"
+entram depois (barra de progresso, @, botão). Uma camada da faixa aceita "slides": [3, 4]
+para forçar em quais slides entra. Com "cobrir": true, a imagem cobre a faixa inteira.
 """
 import json, os, glob, shutil, subprocess, sys, argparse
 
@@ -114,6 +121,96 @@ def comandos_camada(c, W, H, base):
     return cmds
 
 
+def _larg_texto(c):
+    if "caixa" in c:
+        return c["caixa"][2]
+    linhas = str(c["texto"]).split("\n")
+    return max(len(l) for l in linhas) * c.get("size", 40) * 0.62
+
+
+def _intervalo_x(c, W, H, base, total):
+    """Intervalo horizontal (conservador) que a camada ocupa na faixa."""
+    t = c.get("tipo")
+    if t == "imagem":
+        w0, h0 = Image.open(abs_(c["arquivo"], base)).size
+        if c.get("cobrir"):
+            return 0, total
+        w = c["largura"] if "largura" in c else w0 * c.get("escala", 100) / 100
+        h = w * h0 / w0
+        cx, cy = c.get("centro", [total / 2, H / 2])
+        r = (w * w + h * h) ** 0.5 / 2 if c.get("rotacao") else w / 2
+        if c.get("rotacao") and c.get("pivo"):
+            d = ((cx - c["pivo"][0]) ** 2 + (cy - c["pivo"][1]) ** 2) ** 0.5
+            return c["pivo"][0] - d - r, c["pivo"][0] + d + r
+        return cx - r, cx + r
+    if t == "forma":
+        if "rect" in c:
+            x, _, w, h = c["rect"]
+            r = (w * w + h * h) ** 0.5 / 2 if c.get("rotacao") else w / 2
+            return x + w / 2 - r, x + w / 2 + r
+        xs = [c["from"][0], c["to"][0]]
+        m = c.get("weight", 2) / 2
+        return min(xs) - m, max(xs) + m
+    if t == "texto":
+        w = _larg_texto(c)
+        x = c["caixa"][0] if "caixa" in c else c.get("x", 0)
+        al = c.get("align", "left")
+        if "caixa" in c or al == "left":
+            a, b = x, x + w
+        elif al == "center":
+            a, b = x - w / 2, x + w / 2
+        else:
+            a, b = x - w, x
+        if c.get("rotacao"):
+            m = w / 2
+            a, b = (a + b) / 2 - m - c.get("size", 40), (a + b) / 2 + m + c.get("size", 40)
+        return a, b
+    raise SystemExit("tipo de camada desconhecido: %r" % t)
+
+
+def _deslocar(c, dx, W, H, total):
+    """Cópia da camada com x deslocado em dx (coordenadas da faixa para as do slide)."""
+    n = json.loads(json.dumps(c))
+    for k in ("centro", "pivo", "x", "caixa", "rect"):
+        if k in n:
+            if k == "x":
+                n[k] = n[k] + dx
+            else:
+                n[k][0] = n[k][0] + dx
+    for k in ("from", "to"):
+        if k in n:
+            n[k][0] = n[k][0] + dx
+    if n.get("tipo") == "imagem" and n.get("cobrir"):
+        # cobrir a faixa inteira: escala pela faixa, centro da faixa deslocado
+        w0, h0 = Image.open(c["_abs"]).size
+        n["escala"] = max(total / w0, H / h0) * 100
+        n["centro"] = [total / 2 + dx, H / 2]
+        del n["cobrir"]
+    n.pop("slides", None)
+    return n
+
+
+def expandir_faixa(job, W, H, base):
+    """Para cada slide, a lista de camadas da faixa que o tocam, já deslocadas."""
+    n = len(job["slides"])
+    total = W * n
+    saida = [[] for _ in range(n)]
+    for c in job.get("faixa", {}).get("camadas", []):
+        c = dict(c)
+        if c.get("tipo") == "imagem":
+            c["_abs"] = abs_(c["arquivo"], base)
+        forcados = c.get("slides")
+        a, b = _intervalo_x(c, W, H, base, total)
+        for i in range(n):
+            ini, fim = i * W, (i + 1) * W
+            if (i + 1) in forcados if forcados else (a < fim and b > ini):
+                saida[i].append(_deslocar(c, -ini, W, H, total))
+    for lista in saida:
+        for c in lista:
+            c.pop("_abs", None)
+    return saida
+
+
 def sem_metadados(origem, destino, qualidade):
     im = Image.open(origem).convert("RGB")
     im.save(destino, "JPEG", quality=qualidade, optimize=True, subsampling=0)  # sem exif, xmp ou perfil
@@ -136,13 +233,14 @@ def main():
     W, H = job.get("largura", 1080), job.get("altura", 1350)
     q = job.get("qualidade", 92)
     erros = 0
+    da_faixa = expandir_faixa(job, W, H, base)
     for i, s in enumerate(job["slides"], 1):
         nome = "slide-%02d" % i
         psd = os.path.join(saida, "psd", nome + ".psd")
         jpg = os.path.join(saida, "jpg", nome + ".jpg")
         novo = {"width": W, "height": H, "name": nome, "background": s.get("fundo", "#FFFFFF")}
         args = [exe, "run", "--new", json.dumps(novo)]
-        for c in s.get("camadas", []):
+        for c in da_faixa[i - 1] + s.get("camadas", []):
             for cmd, p in comandos_camada(c, W, H, base):
                 args += ["--cmd", cmd, "--params", json.dumps(p, ensure_ascii=False)]
         args += ["--out", psd]
